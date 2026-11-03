@@ -1,4 +1,6 @@
-# IBI Staff Attendance — v2.10
+# IBI Staff Attendance — v2.11
+
+v2.11 (3 Nov 2026): S. Akash is now shown as Catalogue Manager (was Assistant Catalogue Manager). The name is unchanged, so the server list, monthly tabs and salary feed are untouched.
 
 v2.10 (27 Oct 2026): edge to edge on every screen size: no centred 440 px column on laptops; full-bleed cards with 10 px inner padding; wide screens show two columns of cards.
 
