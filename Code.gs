@@ -1,11 +1,14 @@
 // ╔══════════════════════════════════════════════════════════════════╗
 //   IBI STAFF ATTENDANCE — Google Apps Script Backend
-//   Updated: v2.12 (21 Dec 2026)  ·  Month-Wise Edition
+//   Updated: v2.13 (21 Dec 2026)  ·  Month-Wise Edition
+//
+//   NEW IN v2.13
+//   • CEO RATE: Dr T Sasimurugan earns Rs 200 an hour (Founder, 21 Dec 2026).
+//     Staff stay on HOURLY_RATE. Special rates live in STAFF_RATES.
 //
 //   NEW IN v2.12
 //   • CEO ADDED: Dr T Sasimurugan can punch IN / OUT like everyone else.
-//     Salary from 21 Dec 2026 at the same global HOURLY_RATE as the staff, and
-//     in the ERP salary feed (Founder, 21 Dec 2026).
+//     Salary from 21 Dec 2026, in the ERP salary feed (Founder, 21 Dec 2026).
 //
 //   NEW IN v2.5
 //   • RENAMED "A. Akash" → "S. Akash" (same person, corrected initial).
@@ -55,9 +58,10 @@ var TZ          = 'Asia/Kolkata';
 var TIME_FORMAT = 'hh:mm:ss a';                       // "08:51:00 AM"
 var DATE_FORMAT = 'dd-MM-yyyy';                       // "01-05-2026"
 var HEADER_ROWS = 1;
-var HOURLY_RATE = 100;                                // Rs per hour
+var HOURLY_RATE = 100;                                // Rs per hour (everyone not listed in STAFF_RATES)
+var STAFF_RATES = { 'Dr T Sasimurugan': 200 };        // Rs per hour, only for people on a different rate
 var STAFF_NAMES = ['S. Aswin', 'M. Ajay', 'S. Akash', 'Dr T Sasimurugan']; // ← add new staff names here (also the server-side allow-list)
-var APP_VERSION = 'v2.12';                            // shown in About; keep in sync with index.html badge
+var APP_VERSION = 'v2.13';                            // shown in About; keep in sync with index.html badge
 
 // ── Anti-repeat-punch guard (v2.3) ───────────────────────────────
 //   The v2.0 firewall only enforced IN/OUT *alternation*. It had no notion of
@@ -491,7 +495,7 @@ function menuAbout() {
     'IBI Staff Attendance · Month-Wise Edition\n' +
     '──────────────────────────────────────\n' +
     'Version: ' + APP_VERSION + '\n' +
-    'Hourly rate: Rs ' + HOURLY_RATE + '\n' +
+    'Hourly rate: Rs ' + HOURLY_RATE + ' (CEO: Rs ' + STAFF_RATES['Dr T Sasimurugan'] + ')\n' +
     'Staff: ' + STAFF_NAMES.join(', ') + '\n' +
     'Time zone: ' + TZ + '\n' +
     'Geofence: ' + MAX_DIST_M + 'm · max GPS error ' + MAX_ACC_M + 'm (server-enforced)\n' +
@@ -636,6 +640,14 @@ function detectDominantMonth(sheet) {
 //   Reads all data rows, computes Total Hours / Daily / Cumulative,
 //   writes everything in ONE batch call.
 // ╚══════════════════════════════════════════════════════════════════╝
+// Rs per hour for a monthly tab, e.g. "S. Aswin - May 2026"
+function rateForTab(tabName) {
+  for (var s in STAFF_RATES) {
+    if (tabName.indexOf(s + ' - ') === 0) return STAFF_RATES[s];
+  }
+  return HOURLY_RATE;
+}
+
 function recalcSalary(sheet) {
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return;
@@ -643,6 +655,7 @@ function recalcSalary(sheet) {
   var data    = sheet.getRange(2, 1, lastRow - 1, 11).getValues();   // A..K
   var output  = [];
   var cumSal  = 0;
+  var rate    = rateForTab(sheet.getName());
 
   for (var i = 0; i < data.length; i++) {
     var row  = data[i];
@@ -665,7 +678,7 @@ function recalcSalary(sheet) {
     }
     totalHours = Math.round(totalHours * 100) / 100;
 
-    var daily = Math.round(totalHours * HOURLY_RATE * 100) / 100;
+    var daily = Math.round(totalHours * rate * 100) / 100;
     cumSal    = Math.round((cumSal + daily) * 100) / 100;
 
     output.push([totalHours, daily, cumSal]);
@@ -783,7 +796,7 @@ function getStaffSalariesFeed() {
       monthKey:    monthKey,                              // 'YYYY-MM' (local, never toISOString)
       daysWorked:  days,
       totalHours:  Math.round(totalHours * 100) / 100,
-      ratePerHour: HOURLY_RATE,
+      ratePerHour: rateForTab(name),
       totalSalary: Math.round(totalSalary * 100) / 100,
       firstDate:   firstDate,
       lastDate:    lastDate
