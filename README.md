@@ -1,4 +1,6 @@
-# IBI Staff Attendance — v2.11
+# IBI Staff Attendance — v2.12
+
+v2.12 (21 Dec 2026): Dr T Sasimurugan added as CEO. Salary from today at the same Rs 100 an hour as the staff, included in the ERP salary feed. Needs the Code.gs redeploy.
 
 v2.11 (3 Nov 2026): S. Akash is now shown as Catalogue Manager (was Assistant Catalogue Manager). The name is unchanged, so the server list, monthly tabs and salary feed are untouched.
 

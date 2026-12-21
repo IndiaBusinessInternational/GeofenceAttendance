@@ -1,6 +1,11 @@
 // ╔══════════════════════════════════════════════════════════════════╗
 //   IBI STAFF ATTENDANCE — Google Apps Script Backend
-//   Updated: v2.5 (Aug 2026)  ·  Month-Wise Edition
+//   Updated: v2.12 (21 Dec 2026)  ·  Month-Wise Edition
+//
+//   NEW IN v2.12
+//   • CEO ADDED: Dr T Sasimurugan can punch IN / OUT like everyone else.
+//     Salary from 21 Dec 2026 at the same global HOURLY_RATE as the staff, and
+//     in the ERP salary feed (Founder, 21 Dec 2026).
 //
 //   NEW IN v2.5
 //   • RENAMED "A. Akash" → "S. Akash" (same person, corrected initial).
@@ -51,8 +56,8 @@ var TIME_FORMAT = 'hh:mm:ss a';                       // "08:51:00 AM"
 var DATE_FORMAT = 'dd-MM-yyyy';                       // "01-05-2026"
 var HEADER_ROWS = 1;
 var HOURLY_RATE = 100;                                // Rs per hour
-var STAFF_NAMES = ['S. Aswin', 'M. Ajay', 'S. Akash']; // ← add new staff names here (also the server-side allow-list)
-var APP_VERSION = 'v2.5';                             // shown in About; keep in sync with index.html badge
+var STAFF_NAMES = ['S. Aswin', 'M. Ajay', 'S. Akash', 'Dr T Sasimurugan']; // ← add new staff names here (also the server-side allow-list)
+var APP_VERSION = 'v2.12';                            // shown in About; keep in sync with index.html badge
 
 // ── Anti-repeat-punch guard (v2.3) ───────────────────────────────
 //   The v2.0 firewall only enforced IN/OUT *alternation*. It had no notion of
